@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Utility Lab — Tactical Throw Trainer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>UTILITY <span>LAB</span></h1>
+    <p class="subtitle">Tactical throw trainer — one session, under 3 minutes.</p>
+  </header>
+
+  <!-- Start screen -->
+  <section id="screen-start" class="screen">
+    <div class="panel">
+      <h2>How to play</h2>
+      <p class="instructions">Pick Smoke or Flash, then click the map to throw it onto the glowing zone.<br>
+      Closer to the center = more points. 8 rounds. Beat the board.</p>
+      <button id="btn-play" class="btn primary">▶ &nbsp;PLAY</button>
+      <div class="board">
+        <h3>LOCAL TOP 5</h3>
+        <ol id="board-start"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game screen -->
+  <section id="screen-play" class="screen hidden">
+    <div id="hud">
+      <div class="hud-item">ROUND <b id="hud-round">1/8</b></div>
+      <div class="hud-item">SCORE <b id="hud-score">0</b></div>
+      <div class="hud-item">STREAK <b id="hud-streak">0</b></div>
+      <div class="hud-item">TIME <b id="hud-time">8.0</b></div>
+      <button id="btn-mute" class="btn small" title="Toggle sound">🔊</button>
+    </div>
+    <div id="round-bar"><div id="round-bar-fill"></div></div>
+    <div id="utility-row">
+      <button id="btn-smoke" class="btn util selected">💨 SMOKE <span class="util-sub">big radius · max 100</span></button>
+      <button id="btn-flash" class="btn util">✦ FLASH <span class="util-sub">tight radius · max 200</span></button>
+      <span id="round-hint">Round 1 — cover the zone!</span>
+    </div>
+    <canvas id="game" width="800" height="520"></canvas>
+    <p class="hint-line">Click the map to throw. No keyboard needed.</p>
+  </section>
+
+  <!-- Score screen -->
+  <section id="screen-score" class="screen hidden">
+    <div class="panel">
+      <h2 id="score-title">SESSION COMPLETE</h2>
+      <div id="score-big">0</div>
+      <div id="score-stats"></div>
+      <div id="save-row">
+        <label for="input-name">Initials</label>
+        <input id="input-name" type="text" maxlength="3" value="ACE" autocomplete="off">
+        <button id="btn-save" class="btn primary">SAVE SCORE</button>
+      </div>
+      <p id="save-msg"></p>
+      <div class="board">
+        <h3>LOCAL TOP 5</h3>
+        <ol id="board-score"></ol>
+      </div>
+      <button id="btn-again" class="btn primary">↻ &nbsp;PLAY AGAIN</button>
+    </div>
+  </section>
+
+  <footer>Utility Lab — original mini-game. No third-party assets. Scores are stored only on this device.</footer>
+  <div id="autotest-result" style="display:none"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
