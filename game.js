@@ -56,7 +56,7 @@
     target: null,        // {x, y}
     phase: 'idle',       // idle | aiming | flying | feedback
     roundDeadline: 0,    // performance.now() ms
-    projectile: null,    // {x0,y0,x1,y1,t0}
+    projectile: null,    // {x0,y0,x1,y1,t0,kind} — utility locked at launch
     effect: null,        // {kind, x, y, t0}
     popup: null,         // {text, x, y, t0, good}
     sessionStart: 0, sessionTime: 0,
@@ -150,19 +150,21 @@
     $('hud-round').textContent = state.round + '/' + ROUNDS;
     $('hud-score').textContent = state.score;
     $('hud-streak').textContent = state.streak;
-    $('round-hint').textContent = 'Round ' + state.round + ' — cover the zone with ' + UTIL[state.utility].label + '!';
     updateUtilityButtons();
   }
 
   function throwAt(x, y) {
     if (state.phase !== 'aiming') return;
+    var now = performance.now();
+    // Input can arrive before the next timer callback, even after time is up.
+    if (now >= state.roundDeadline) { tick(); return; }
     state.phase = 'flying';
-    state.projectile = { x0: SPAWN.x, y0: SPAWN.y, x1: x, y1: y, t0: performance.now() };
+    state.projectile = { x0: SPAWN.x, y0: SPAWN.y, x1: x, y1: y, t0: now, kind: state.utility };
     sndThrow();
   }
 
-  function resolveThrow(x, y) {
-    var u = UTIL[state.utility];
+  function resolveThrow(x, y, kind) {
+    var u = UTIL[kind];
     var d = Math.hypot(x - state.target.x, y - state.target.y);
     var pts = Math.max(0, Math.round(u.max * (1 - d / u.falloff)));
     var perfect = d <= u.perfect;
@@ -175,7 +177,7 @@
     if (pts > 0) { state.streak++; state.bestStreak = Math.max(state.bestStreak, state.streak); }
     else state.streak = 0;
 
-    state.effect = { kind: state.utility, x: x, y: y, t0: performance.now() };
+    state.effect = { kind: kind, x: x, y: y, t0: performance.now() };
     state.popup = {
       text: pts > 0 ? (perfect ? 'PERFECT +' + pts : '+' + pts) : 'MISS',
       x: x, y: y - 18, t0: performance.now(), good: pts > 0
@@ -210,6 +212,9 @@
   function updateUtilityButtons() {
     $('btn-smoke').classList.toggle('selected', state.utility === 'smoke');
     $('btn-flash').classList.toggle('selected', state.utility === 'flash');
+    if (state.phase === 'aiming') {
+      $('round-hint').textContent = 'Round ' + state.round + ' — cover the zone with ' + UTIL[state.utility].label + '!';
+    }
   }
 
   // ---------- Rendering ----------
@@ -265,7 +270,7 @@
       var px = p.x0 + (p.x1 - p.x0) * t;
       var py = p.y0 + (p.y1 - p.y0) * t - Math.sin(t * Math.PI) * 70; // arc
       ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2);
-      ctx.fillStyle = state.utility === 'smoke' ? '#c8ccd4' : '#fff7ae'; ctx.fill();
+      ctx.fillStyle = p.kind === 'smoke' ? '#c8ccd4' : '#fff7ae'; ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5; ctx.stroke();
     }
 
@@ -321,7 +326,7 @@
     if (state.phase === 'flying' && state.projectile) {
       if (now - state.projectile.t0 >= FLIGHT_MS) {
         var p = state.projectile; state.projectile = null;
-        resolveThrow(p.x1, p.y1);
+        resolveThrow(p.x1, p.y1, p.kind);
       }
     }
     if (state.phase === 'aiming') {
