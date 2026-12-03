@@ -1,0 +1,11 @@
+{
+  "id": "deepseek-v4.1-flash-free",
+  "name": "DeepSeek V4.1 Flash (via local 100milionseek shim)",
+  "displayName": "DeepSeek V4.1 Flash (via local 100milionseek shim)",
+  "provider": "custom",
+  "providerName": "100milionseek (local shim)",
+  "apiType": "OpenAICompletion",
+  "baseUrl": "http://127.0.0.1:8940/v1/chat/completions",
+  "contextWindow": 131072,
+  "maxOutputTokens": 8192
+}

@@ -11,12 +11,14 @@
   var FEEDBACK_MS = 950;         // pause showing the result before next round
   var SPAWN = { x: 400, y: 492 }; // thrower position (bottom center)
 
-  // Target spawn anchors (doorways / chokepoints of the original map)
+  // Target spawn anchors (doorways / chokepoints of the original map).
+  // Kept clear of walls/crates: every anchor is >= 50px (pulsing zone radius)
+  // from any obstacle at zero jitter, so the glowing zone never hides behind cover.
   var ANCHORS = [
-    { x: 180, y: 140 }, { x: 620, y: 130 }, { x: 400, y: 250 },
-    { x: 150, y: 380 }, { x: 650, y: 390 }, { x: 400, y: 110 },
-    { x: 260, y: 300 }, { x: 560, y: 300 }, { x: 120, y: 230 },
-    { x: 680, y: 240 }, { x: 330, y: 170 }, { x: 480, y: 420 }
+    { x: 150, y: 160 }, { x: 640, y: 150 }, { x: 500, y: 250 },
+    { x: 180, y: 380 }, { x: 640, y: 380 }, { x: 330, y: 130 },
+    { x: 260, y: 300 }, { x: 560, y: 300 }, { x: 160, y: 230 },
+    { x: 620, y: 240 }, { x: 300, y: 180 }, { x: 430, y: 400 }
   ];
 
   // Map walls (visual cover) — original layout "YARD-01"
@@ -137,7 +139,7 @@
 
   function pickTarget() {
     var a = ANCHORS[Math.floor(Math.random() * ANCHORS.length)];
-    return { x: a.x + (Math.random() * 50 - 25), y: a.y + (Math.random() * 50 - 25) };
+    return { x: a.x + (Math.random() * 30 - 15), y: a.y + (Math.random() * 30 - 15) };
   }
 
   function nextRound() {
@@ -340,8 +342,11 @@
         state.phase = 'feedback';
         state._feedbackUntil = now + FEEDBACK_MS;
       }
-    } else if (state.phase === 'feedback' && now >= state._feedbackUntil) {
-      nextRound();
+    } else if (state.phase === 'feedback') {
+      // Timer is spent: show 0.0 instead of freezing on the last aiming value.
+      $('hud-time').textContent = '0.0';
+      $('round-bar-fill').style.width = '0%';
+      if (now >= state._feedbackUntil) nextRound();
     }
   }
   setInterval(tick, 50);
